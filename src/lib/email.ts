@@ -17,21 +17,25 @@ export async function sendSignedPdfToJeff(input: {
   signedAtLabel: string;
   filename: string;
   pdfBytes: Uint8Array;
+  subject?: string;
+  text?: string;
 }): Promise<EmailResult> {
   if (!emailProviderConfigured()) {
     return { configured: false, sent: false };
   }
 
-  const subject = `${FORM_TITLE} — ${input.employeeName}`;
-  const text = [
-    `A signed ${FORM_TITLE} was submitted for ${COMPANY_NAME}.`,
-    "",
-    `Employee: ${input.employeeName}`,
-    `Start date: ${formatMmDdYyyy(input.startDate)}`,
-    `Signed: ${input.signedAtLabel}`,
-    "",
-    "The signed PDF is attached. The office-use section is blank for Boyd Electric to complete.",
-  ].join("\n");
+  const subject = input.subject ?? `${FORM_TITLE} — ${input.employeeName}`;
+  const text =
+    input.text ??
+    [
+      `A signed ${FORM_TITLE} was submitted for ${COMPANY_NAME}.`,
+      "",
+      `Employee: ${input.employeeName}`,
+      `Start date: ${formatMmDdYyyy(input.startDate)}`,
+      `Signed: ${input.signedAtLabel}`,
+      "",
+      "The signed PDF is attached. The office-use section is blank for Boyd Electric to complete.",
+    ].join("\n");
 
   try {
     if (process.env.RESEND_API_KEY?.trim()) {

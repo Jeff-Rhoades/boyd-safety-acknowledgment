@@ -8,6 +8,12 @@ Mobile-first signing page for field employees. Employees open a public link, com
 
 Name and start date stay editable. The form also works with no query parameters.
 
+## Emergency Contact Info
+
+`/emergency-contact?name=Jane%20Doe`
+
+The employee name stays editable. Secondary contact fields are optional unless any one of them is filled in.
+
 ## Admin
 
 Open `/admin` and enter the generated `HANDBOOK_ADMIN_KEY` from App Secrets.
