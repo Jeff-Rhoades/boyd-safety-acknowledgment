@@ -56,18 +56,28 @@ export async function POST(request: Request) {
     ],
   );
 
-  const email = await sendSignedPdfToJeff({
-    employeeName: parsed.value.employeeName,
-    startDate: parsed.value.startDate,
-    signedAtLabel: formatChicagoTimestamp(signedAt),
-    filename,
-    pdfBytes,
-  });
+  let email: Awaited<ReturnType<typeof sendSignedPdfToJeff>>;
+  try {
+    email = await sendSignedPdfToJeff({
+      employeeName: parsed.value.employeeName,
+      startDate: parsed.value.startDate,
+      signedAtLabel: formatChicagoTimestamp(signedAt),
+      filename,
+      pdfBytes,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Email send failed";
+    email = { configured: emailProviderConfigured(), sent: false, error: message.slice(0, 300) };
+  }
 
-  await sql(
-    "update acknowledgments set email_sent = $2, email_error = $3 where id = $1",
-    [id, email.sent, email.error ?? null],
-  );
+  try {
+    await sql(
+      "update acknowledgments set email_sent = $2, email_error = $3 where id = $1",
+      [id, email.sent, email.error ?? null],
+    );
+  } catch {
+    // The signed PDF is already stored; a status update must not hide the confirmation.
+  }
 
   return NextResponse.json({
     id,

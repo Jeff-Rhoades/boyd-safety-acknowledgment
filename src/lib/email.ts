@@ -50,7 +50,14 @@ function smtpConfigured(): boolean {
   return Boolean(process.env.SMTP_HOST?.trim() && process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
 }
 
-function fromAddress(): string {
+/** Resend shared sender when no verified domain is configured. Docs: from onboarding@resend.dev, to the account owner. */
+export const RESEND_SHARED_FROM = `${COMPANY_NAME} Acknowledgments <onboarding@resend.dev>`;
+
+export function resendFromAddress(): string {
+  return process.env.ACK_EMAIL_FROM?.trim() || RESEND_SHARED_FROM;
+}
+
+function smtpFromAddress(): string {
   return process.env.ACK_EMAIL_FROM?.trim() || `${COMPANY_NAME} Acknowledgments <noreply@boydoperations.com>`;
 }
 
@@ -67,7 +74,7 @@ async function sendWithResend(input: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: fromAddress(),
+      from: resendFromAddress(),
       to: [JEFF_EMAIL],
       subject: input.subject,
       text: input.text,
@@ -102,7 +109,7 @@ async function sendWithSmtp(input: {
     },
   });
   await transporter.sendMail({
-    from: fromAddress(),
+    from: smtpFromAddress(),
     to: JEFF_EMAIL,
     subject: input.subject,
     text: input.text,

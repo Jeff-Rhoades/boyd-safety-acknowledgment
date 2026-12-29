@@ -14,7 +14,7 @@ Open `/admin` and enter the generated `HANDBOOK_ADMIN_KEY` from App Secrets.
 
 ## Email
 
-Set `RESEND_API_KEY` or SMTP (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`). Optional: `ACK_EMAIL_FROM`, `SMTP_PORT`.
+Set `RESEND_API_KEY`. With no verified domain, Resend sends from `onboarding@resend.dev` to Jeff's Resend account address. Optional override: `ACK_EMAIL_FROM`. SMTP (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `SMTP_PORT`) is used only when `RESEND_API_KEY` is unset.
 
 ## Local development
 
