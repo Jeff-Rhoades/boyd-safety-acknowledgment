@@ -57,6 +57,11 @@ export function resendFromAddress(): string {
   return process.env.ACK_EMAIL_FROM?.trim() || RESEND_SHARED_FROM;
 }
 
+/** Resend testing-mode compares the recipient to the account email; send the lowercase mailbox. */
+export function resendRecipientAddress(): string {
+  return JEFF_EMAIL.toLowerCase();
+}
+
 function smtpFromAddress(): string {
   return process.env.ACK_EMAIL_FROM?.trim() || `${COMPANY_NAME} Acknowledgments <noreply@boydoperations.com>`;
 }
@@ -75,7 +80,7 @@ async function sendWithResend(input: {
     },
     body: JSON.stringify({
       from: resendFromAddress(),
-      to: [JEFF_EMAIL],
+      to: [resendRecipientAddress()],
       subject: input.subject,
       text: input.text,
       attachments: [

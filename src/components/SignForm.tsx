@@ -179,7 +179,7 @@ export function SignForm() {
       {error ? <p className="error" role="alert">{error}</p> : null}
 
       <button className="primary" type="submit" disabled={submitting}>
-        {submitting ? "Saving signed form…" : "Submit signed acknowledgment"}
+        {submitting ? "Saving signed form… Keep this page open." : "Submit signed acknowledgment"}
       </button>
       <p className="fineprint">{FOOTER_TAGLINE}</p>
     </form>

@@ -3,6 +3,7 @@ import { afterEach, describe, it } from "node:test";
 import {
   emailProviderConfigured,
   resendFromAddress,
+  resendRecipientAddress,
   sendSignedPdfToJeff,
 } from "../src/lib/email.ts";
 import { JEFF_EMAIL } from "../src/lib/form.ts";
@@ -27,6 +28,11 @@ describe("Resend sender", () => {
   it("keeps ACK_EMAIL_FROM as an optional override", () => {
     process.env.ACK_EMAIL_FROM = "Office <office@example.com>";
     assert.equal(resendFromAddress(), "Office <office@example.com>");
+  });
+
+  it("sends Resend the lowercase mailbox while the display address stays mixed case", () => {
+    assert.equal(JEFF_EMAIL, "Jeff@BoydOperations.com");
+    assert.equal(resendRecipientAddress(), "jeff@boydoperations.com");
   });
 
   it("treats RESEND_API_KEY alone as configured email", () => {
@@ -62,7 +68,7 @@ describe("sendSignedPdfToJeff", () => {
     assert.equal(result.sent, true);
     assert.equal(captured?.url, "https://api.resend.com/emails");
     assert.equal(captured?.body.from, "Boyd Electric Acknowledgments <onboarding@resend.dev>");
-    assert.deepEqual(captured?.body.to, [JEFF_EMAIL]);
+    assert.deepEqual(captured?.body.to, ["jeff@boydoperations.com"]);
   });
 
   it("returns a failed send without throwing so the signed PDF can still be saved", async () => {
