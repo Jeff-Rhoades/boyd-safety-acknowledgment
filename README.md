@@ -14,6 +14,14 @@ Name and start date stay editable. The form also works with no query parameters.
 
 The employee name stays editable. Secondary contact fields are optional unless any one of them is filled in.
 
+## Done confirmation
+
+Email buttons can open a public confirmation page. Opening the link does not send mail. The employee presses Confirm, and the app emails Jeff.
+
+`/done?n=Jane%20Doe&s=License%20renewed%20-%20Apprentice%20%2356630&t=abcdefghijklmnopqrstuvwx&k=license&r=56630%7C2026-12-30`
+
+`n` is the employee name, `s` is the short task, and `t` is a 24-character base64url one-time token. `k` (kind) and `r` (reference) are optional. A downstream process validates the token.
+
 ## Admin
 
 Open `/admin` and enter the generated `HANDBOOK_ADMIN_KEY` from App Secrets.

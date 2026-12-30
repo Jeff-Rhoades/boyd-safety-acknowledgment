@@ -11,6 +11,24 @@ export function emailProviderConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY?.trim() || smtpConfigured());
 }
 
+export async function sendPlainTextToJeff(input: { subject: string; text: string }): Promise<EmailResult> {
+  if (!emailProviderConfigured()) {
+    return { configured: false, sent: false };
+  }
+
+  try {
+    if (process.env.RESEND_API_KEY?.trim()) {
+      await sendWithResend({ subject: input.subject, text: input.text });
+    } else {
+      await sendWithSmtp({ subject: input.subject, text: input.text });
+    }
+    return { configured: true, sent: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Email send failed";
+    return { configured: true, sent: false, error: message.slice(0, 300) };
+  }
+}
+
 export async function sendSignedPdfToJeff(input: {
   employeeName: string;
   startDate: string;
@@ -73,27 +91,30 @@ function smtpFromAddress(): string {
 async function sendWithResend(input: {
   subject: string;
   text: string;
-  filename: string;
-  pdfBytes: Uint8Array;
+  filename?: string;
+  pdfBytes?: Uint8Array;
 }) {
+  const payload: Record<string, unknown> = {
+    from: resendFromAddress(),
+    to: [resendRecipientAddress()],
+    subject: input.subject,
+    text: input.text,
+  };
+  if (input.filename && input.pdfBytes) {
+    payload.attachments = [
+      {
+        filename: input.filename,
+        content: Buffer.from(input.pdfBytes).toString("base64"),
+      },
+    ];
+  }
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${process.env.RESEND_API_KEY!.trim()}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      from: resendFromAddress(),
-      to: [resendRecipientAddress()],
-      subject: input.subject,
-      text: input.text,
-      attachments: [
-        {
-          filename: input.filename,
-          content: Buffer.from(input.pdfBytes).toString("base64"),
-        },
-      ],
-    }),
+    body: JSON.stringify(payload),
   });
   if (!response.ok) {
     const body = await response.text();
@@ -104,8 +125,8 @@ async function sendWithResend(input: {
 async function sendWithSmtp(input: {
   subject: string;
   text: string;
-  filename: string;
-  pdfBytes: Uint8Array;
+  filename?: string;
+  pdfBytes?: Uint8Array;
 }) {
   const port = Number(process.env.SMTP_PORT?.trim() || "587");
   const transporter = nodemailer.createTransport({
@@ -122,12 +143,15 @@ async function sendWithSmtp(input: {
     to: JEFF_EMAIL,
     subject: input.subject,
     text: input.text,
-    attachments: [
-      {
-        filename: input.filename,
-        content: Buffer.from(input.pdfBytes),
-        contentType: "application/pdf",
-      },
-    ],
+    attachments:
+      input.filename && input.pdfBytes
+        ? [
+            {
+              filename: input.filename,
+              content: Buffer.from(input.pdfBytes),
+              contentType: "application/pdf",
+            },
+          ]
+        : undefined,
   });
 }
