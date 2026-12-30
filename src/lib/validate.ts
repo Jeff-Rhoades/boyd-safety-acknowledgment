@@ -95,10 +95,14 @@ function decodeSignature(value: unknown): { ok: true; png: Buffer } | { ok: fals
 export function clientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first.slice(0, 80);
+    const hops = forwarded
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const nearest = hops[hops.length - 1];
+    if (nearest) return nearest.slice(0, 80);
   }
-  return request.headers.get("x-real-ip")?.slice(0, 80) || "unknown";
+  return request.headers.get("x-real-ip")?.trim().slice(0, 80) || "unknown";
 }
 
 export function isSameOriginBrowserRequest(request: Request): boolean {
